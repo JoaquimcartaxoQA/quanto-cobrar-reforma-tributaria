@@ -1,0 +1,12 @@
+{
+  "name": "quanto-cobrar-testes-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Suíte E2E Playwright (data-driven) da calculadora Quanto Cobrar na Reforma Tributária. Só testes; não faz parte do site publicado.",
+  "scripts": {
+    "test": "node executar.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
