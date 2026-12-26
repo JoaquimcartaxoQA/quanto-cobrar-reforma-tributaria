@@ -1,0 +1,776 @@
+/* Quanto Cobrar na Reforma Tributária — layout aprovado em 2026-12-22.
+   Desktop: duas colunas (5 perguntas à esquerda; cartão de resultado fixo
+   com preço, imposto IBS/CBS e checklist "o que fazer agora" à direita),
+   comparação de cenários em cartões na largura total abaixo.
+   Celular: coluna única, preço + imposto em barra fixa no rodapé.
+   Imposto em destaque (spec §6.2); impressão só do resumo (spec §10).
+
+   Identidade visual do site de Joaquim (decisão de 2026-12-22, padrão
+   site_padrao_joaquim): off-white #f7f5f1, grafite #161616, preto
+   #0d0d0d e dourado #c9973f só em detalhes e hover; Manrope leve nos
+   títulos, hierarquia por tamanho, caixa alta com letter-spacing nos
+   rótulos. Onde o dourado puro não atinge contraste AA (texto, borda de
+   campo, foco), entra o dourado escuro #8a5f00/#96690f — o #c9973f
+   fica nos detalhes, no hover e no halo do foco. Imagem de fundo do
+   topo: opção 1 escolhida por Joaquim (nota fiscal, balança e
+   percentual com nós dourados), decorativa via CSS, ancorada à direita
+   com o texto no respiro à esquerda. */
+
+:root {
+  --fundo: #f7f5f1;
+  --cartao: #ffffff;
+  --texto: #161616;
+  --texto-suave: #5c5c58;
+  --preto: #0d0d0d;
+  --borda: #e3e0d9;
+  --borda-campo: #8a8578;
+  --dourado: #c9973f;
+  --dourado-texto: #8a5f00;
+  --dourado-borda: #96690f;
+  --dourado-fundo: #fff8ec;
+  --imposto-fundo: #fff8ec;
+  --imposto-borda: #96690f;
+  --erro-fundo: #fdecec;
+  --erro-borda: #c0392b;
+  --fonte: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --raio: 16px;
+  --largura: 1180px;
+  --barra-altura: 68px;
+  --sombra: 0 12px 32px rgba(22, 22, 22, 0.06);
+  --sombra-resultado: 0 18px 44px rgba(22, 22, 22, 0.1);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--fonte);
+  font-size: 16px;
+  font-weight: 400;
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; }
+strong { font-weight: 600; }
+
+::selection { background: rgba(201, 151, 63, 0.35); }
+
+a { color: var(--dourado-texto); text-underline-offset: 3px; }
+a:hover { color: var(--texto); text-decoration-color: var(--dourado); }
+
+/* Foco visível: contorno em dourado escuro (AA) com halo no dourado do
+   site — o #c9973f sozinho não tem contraste suficiente sobre o claro. */
+:focus-visible {
+  outline: 3px solid var(--dourado-texto);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(201, 151, 63, 0.35);
+}
+
+main {
+  max-width: var(--largura);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 1rem;
+}
+
+/* ---------- Topo / hero com a imagem escolhida ---------- */
+/* A imagem é decorativa (fundo via CSS, sem alt). Altura cheia e
+   ancorada à direita: o conjunto nota/balança/percentual nunca é
+   cortado — em telas estreitas some só o respiro vazio da esquerda.
+   O véu off-white protege a leitura do texto em todos os tamanhos. */
+.topo {
+  margin: 0;
+  padding: 2.25rem 1rem 3.25rem;
+  padding-inline: max(1rem, calc((100% - var(--largura)) / 2 + 1rem));
+  background:
+    linear-gradient(180deg,
+      rgba(247, 245, 241, 0.97) 0%,
+      rgba(247, 245, 241, 0.9) 42%,
+      rgba(247, 245, 241, 0.62) 78%,
+      rgba(247, 245, 241, 0.45) 100%),
+    url("../img/fundo-reforma-tributaria.webp") right center / auto 100% no-repeat,
+    var(--fundo);
+  border-bottom: 1px solid var(--borda);
+}
+
+.topo-texto { max-width: 640px; }
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--dourado-texto);
+  margin: 0 0 1rem;
+}
+
+.topo h1 {
+  font-size: clamp(2.1rem, 6vw, 3.4rem);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  margin: 0 0 0.85rem;
+}
+
+.subtitulo {
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.45;
+  margin: 0 0 0.6rem;
+  max-width: 36ch;
+}
+
+.promessa { color: var(--texto-suave); margin: 0 0 0.75rem; max-width: 56ch; }
+
+.aviso-honesto {
+  background: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--dourado);
+  border-radius: var(--raio);
+  padding: 1rem 1.1rem;
+  font-size: 0.95rem;
+  margin: 1.25rem 0 0;
+  max-width: 760px;
+}
+
+.perfis-entrada {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0.6rem;
+}
+
+.perfis-entrada li {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid #ddd6c9;
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.sem-login { color: var(--texto-suave); font-size: 0.95rem; margin: 0.25rem 0 0; max-width: 56ch; }
+
+/* ---------- Grade principal (celular: coluna única) ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "fluxo"
+    "resultado"
+    "refinamento"
+    "comparacao"
+    "detalhes";
+  gap: 1rem;
+  align-items: start;
+}
+
+#fluxo { grid-area: fluxo; min-width: 0; }
+.coluna-resultado { grid-area: resultado; min-width: 0; }
+#refinamento { grid-area: refinamento; min-width: 0; }
+#comparacao { grid-area: comparacao; min-width: 0; }
+#detalhes-resultado { grid-area: detalhes; min-width: 0; }
+
+/* ---------- Fluxo de perguntas ---------- */
+/* Faixa do exemplo + botão de zerar, lado a lado; no celular o botão
+   desce para a linha de baixo em largura total (alvo fácil, sem ficar
+   escondido atrás da barra fixa do rodapé). */
+.linha-exemplo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: stretch;
+  margin: 0 0 1rem;
+}
+
+/* Faixa do exemplo some no estado zerado (hidden vence o flex). */
+.aviso-exemplo[hidden] { display: none; }
+
+.aviso-exemplo {
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+  background: var(--dourado-fundo);
+  border: 1px solid var(--dourado-borda);
+  border-radius: var(--raio);
+  padding: 0.8rem 1rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* "Nova simulação": pill secundária no padrão da identidade (branco,
+   grafite, hover dourado), alvo de 48px e foco visível global. */
+.botao-nova-simulacao {
+  flex: 1 1 180px;
+  border-color: var(--dourado-borda);
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .linha-exemplo .botao-nova-simulacao { flex: 0 0 auto; }
+}
+
+/* Acima do cartão de resultado fixo: sempre visível no desktop enquanto
+   rola, e no fluxo normal (antes do resultado) no celular. */
+.resultado-fixo > .botao-nova-simulacao {
+  width: 100%;
+  margin: 0 0 0.75rem;
+}
+
+.pergunta {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: inset 3px 0 0 rgba(201, 151, 63, 0.7), var(--sombra);
+  padding: 1.1rem 1.15rem;
+  margin: 0 0 1rem;
+  min-width: 0;
+}
+
+.pergunta legend {
+  font-weight: 600;
+  font-size: 1.08rem;
+  letter-spacing: -0.005em;
+  padding: 0 0.25rem;
+}
+
+.campo { margin: 0.75rem 0; }
+
+.campo label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.campo input[type="number"],
+.campo input[type="date"],
+.campo select {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px; /* >=16px: sem zoom automático ao focar no celular */
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--borda-campo);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--texto);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+.campo input:hover,
+.campo select:hover {
+  border-color: var(--dourado);
+  box-shadow: 0 0 0 3px rgba(201, 151, 63, 0.18);
+}
+
+.campo input:focus-visible,
+.campo select:focus-visible {
+  border-color: var(--dourado-texto);
+}
+
+.opcao-radio {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 400;
+  min-height: 44px; /* alvo de toque */
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+
+.opcao-radio input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  accent-color: var(--texto);
+}
+
+.ajuda, .nota { color: var(--texto-suave); font-size: 0.9rem; }
+
+.fontes-adicionais { margin: 0.75rem 0; }
+.fontes-adicionais summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.total-fontes { font-weight: 700; }
+
+summary { transition: color 0.25s; }
+summary:hover { color: var(--dourado-texto); }
+summary::marker { color: var(--dourado); }
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid #2b2b2b;
+  border-radius: 999px;
+  background: var(--cartao);
+  color: var(--texto);
+  cursor: pointer;
+  min-height: 48px;
+  transition: color 0.25s, border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
+}
+
+.botao:hover {
+  color: var(--dourado-texto);
+  border-color: var(--dourado);
+  box-shadow: 0 0 24px rgba(201, 151, 63, 0.3);
+}
+
+.botao-calcular {
+  width: 100%;
+  background: var(--preto);
+  border-color: var(--preto);
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.botao-calcular:hover {
+  background: var(--preto);
+  color: var(--dourado);
+  border-color: var(--dourado);
+  box-shadow: 0 0 24px rgba(201, 151, 63, 0.35);
+}
+
+.botao-whatsapp { border-color: #1e7d46; color: #1e7d46; }
+.botao-whatsapp:hover {
+  color: #17663a;
+  border-color: #1e7d46;
+  background: #eaf5ee;
+  box-shadow: none;
+}
+
+/* Refinamento recolhido ("ajustes opcionais") */
+.ajustes-opcionais {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 0.25rem 1.15rem 1rem;
+}
+
+.ajustes-opcionais > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.08rem;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.ajustes-opcionais .pergunta { border: 0; box-shadow: none; padding: 0; margin: 0; }
+
+/* ---------- Cartão de resultado ---------- */
+.cartao-resultado {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: inset 0 3px 0 var(--dourado), var(--sombra-resultado);
+  padding: 1.25rem 1.2rem;
+}
+
+.cartao-resultado h2 {
+  font-size: 1.55rem;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin: 0 0 0.6rem;
+}
+
+.cartao-resultado h3 { margin: 0 0 0.5rem; font-size: 1.05rem; font-weight: 600; }
+
+/* Rótulo do preço no padrão do site: caixa alta com letter-spacing. */
+.cartao-resultado > h3 {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--dourado-texto);
+  margin: 0 0 0.2rem;
+}
+
+
+.cartao-resultado.neutro .lista-faltando {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.preco-total {
+  font-size: 2.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 0.15rem 0 0.6rem;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+
+/* Imposto em destaque (spec §6.2): R$ e % grandes, composição logo abaixo. */
+.imposto-destaque {
+  background: var(--imposto-fundo);
+  border: 2px solid var(--imposto-borda);
+  border-radius: var(--raio);
+  padding: 0.9rem 1rem;
+  margin: 0.9rem 0;
+}
+
+.imposto-destaque h3 {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dourado-texto);
+}
+
+.imposto-total { font-size: 1.05rem; margin: 0.15rem 0 0.5rem; }
+.imposto-total strong { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.01em; }
+
+.linha-valor {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--borda);
+}
+
+.linha-valor .rotulo { color: var(--texto-suave); }
+.linha-valor .valor { font-weight: 600; text-align: right; max-width: 58%; overflow-wrap: break-word; }
+.motivo { font-size: 0.95rem; }
+.premissa-data { font-weight: 600; font-size: 0.95rem; }
+
+/* Checklist logo abaixo do preço/imposto, no mesmo cartão (spec §7). */
+.checklist { margin-top: 0.9rem; border-top: 1px solid var(--borda); padding-top: 0.85rem; }
+.checklist > h3 {
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dourado-texto);
+}
+.lista-checklist { margin: 0.4rem 0 0; padding-left: 1.3rem; }
+.lista-checklist li { margin: 0.55rem 0; }
+.lista-checklist li::marker { color: var(--dourado); font-weight: 700; }
+.lista-checklist p { margin: 0.15rem 0; font-size: 0.95rem; }
+.lista-checklist .premissa { color: var(--texto-suave); font-size: 0.88rem; }
+
+.bloco {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 1.1rem 1.15rem;
+  margin: 0 0 1rem;
+}
+
+.bloco h3 { margin: 0 0 0.6rem; font-size: 1.2rem; font-weight: 500; letter-spacing: -0.01em; }
+.bloco h4 { margin: 0 0 0.4rem; font-weight: 600; }
+
+.lista-regimes, .premissas, .alertas { padding-left: 1.2rem; }
+.lista-regimes li { margin: 0.4rem 0; }
+.status-elegivel .status { color: #1e7d46; font-weight: 700; }
+.status-inelegivel .status { color: var(--erro-borda); font-weight: 700; }
+.status-confirmar .status { color: var(--dourado-texto); font-weight: 700; }
+
+.erro { background: var(--erro-fundo); border-color: var(--erro-borda); }
+
+/* Ações próximas do resultado */
+#compartilhar { margin-top: 1rem; }
+#compartilhar h3 { margin: 0 0 0.6rem; font-size: 1.05rem; font-weight: 600; }
+.acoes-compartilhar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.acoes-compartilhar .botao { flex: 1 1 180px; }
+.aviso-acao { font-size: 0.95rem; }
+
+/* ---------- Comparação: cartões lado a lado, largura total ---------- */
+.comparacao { margin: 0; }
+.grade-cenarios {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.cenario {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.95rem 1rem;
+  background: var(--cartao);
+  min-width: 0;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+
+.cenario:hover, .regime-card:hover {
+  border-color: var(--dourado);
+  box-shadow: 0 14px 34px rgba(22, 22, 22, 0.08);
+}
+
+.cenario:hover { transform: translateY(-2px); }
+
+.cenario .preco-cenario {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--texto);
+  margin: 0.2rem 0 0.5rem;
+}
+
+.grade-regimes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.regime-card {
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 0.8rem 0.95rem;
+  min-width: 0;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+/* ---------- Detalhes recolhíveis ---------- */
+.grade-detalhes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+details.recolhivel { margin: 0; padding: 0.25rem 1.15rem 0.75rem; }
+details.recolhivel > summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 1.05rem;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+details.recolhivel > summary h3 { display: inline; margin: 0; font-size: 1.05rem; font-weight: 600; }
+
+/* Rodapé no padrão do site: faixa preta com filete dourado. */
+.rodape {
+  margin-top: 2.5rem;
+  padding: 2rem 1rem;
+  padding-inline: max(1rem, calc((100% - var(--largura)) / 2 + 1rem));
+  background: var(--preto);
+  border-top: 2px solid var(--dourado);
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.9rem;
+}
+
+.rodape p { max-width: 760px; margin: 0; }
+
+/* ---------- Barra fixa do celular ---------- */
+#barra-mobile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: var(--barra-altura);
+  padding: 0.5rem 1rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-top: 2px solid var(--dourado);
+  box-shadow: 0 -4px 16px rgba(22, 22, 22, 0.12);
+}
+
+#barra-mobile[hidden] { display: none; }
+
+.barra-valores { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.barra-rotulo {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+#barra-preco { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.01em; color: var(--texto); }
+.barra-imposto { font-size: 0.88rem; font-weight: 600; color: var(--dourado-texto); }
+
+.barra-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--preto);
+  border-radius: 999px;
+  background: var(--preto);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.barra-link:hover {
+  color: var(--dourado);
+  border-color: var(--dourado);
+  box-shadow: 0 0 24px rgba(201, 151, 63, 0.35);
+}
+
+/* Espaço para a barra não esconder o fim da página no celular. */
+@media (max-width: 959px) {
+  body { padding-bottom: calc(var(--barra-altura) + env(safe-area-inset-bottom, 0px) + 1rem); }
+}
+
+/* Celular: a imagem vira faixa no topo do hero, inteira e sem corte
+   (nota, balança e percentual visíveis), desvanecendo para o off-white
+   onde o texto começa — fundo atrás do texto esconderia o conjunto. */
+@media (max-width: 639px) {
+  .topo {
+    padding-top: calc(56.25vw - 1.75rem);
+    padding-bottom: 2rem;
+    background:
+      linear-gradient(180deg,
+        rgba(247, 245, 241, 0) 0,
+        rgba(247, 245, 241, 0) calc(56.25vw - 5rem),
+        rgba(247, 245, 241, 0.94) calc(56.25vw - 0.5rem),
+        var(--fundo) calc(56.25vw + 1.5rem)),
+      url("../img/fundo-reforma-tributaria.webp") right top / 100% auto no-repeat,
+      var(--fundo);
+  }
+  .eyebrow { letter-spacing: 0.22em; }
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 640px) {
+  .topo {
+    padding-block: 3rem 2rem;
+    background:
+      linear-gradient(95deg,
+        rgba(247, 245, 241, 0.97) 0%,
+        rgba(247, 245, 241, 0.92) 48%,
+        rgba(247, 245, 241, 0.55) 78%,
+        rgba(247, 245, 241, 0.25) 100%),
+      url("../img/fundo-reforma-tributaria.webp") right center / auto 100% no-repeat,
+      var(--fundo);
+  }
+  .eyebrow { font-size: 0.8rem; letter-spacing: 0.38em; }
+  .grade-cenarios { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cenario-largo { grid-column: 1 / -1; }
+  .grade-regimes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grade-detalhes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- Desktop: duas colunas + resultado fixo ---------- */
+@media (min-width: 960px) {
+  /* Hero: texto no respiro à esquerda da imagem, aviso honesto como
+     faixa translúcida abaixo, sem cobrir a balança/percentual. */
+  .topo {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    min-height: clamp(560px, 78svh, 680px);
+    padding-block: 3.5rem 2.25rem;
+    background:
+      linear-gradient(90deg,
+        rgba(247, 245, 241, 0.98) 0%,
+        rgba(247, 245, 241, 0.94) 34%,
+        rgba(247, 245, 241, 0.72) 52%,
+        rgba(247, 245, 241, 0.18) 70%,
+        rgba(247, 245, 241, 0) 84%),
+      url("../img/fundo-reforma-tributaria.webp") right center / auto 100% no-repeat,
+      var(--fundo);
+  }
+  .topo-texto { max-width: 600px; }
+  .aviso-honesto { margin-top: 1.5rem; }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 430px;
+    /* Detalhes recolhíveis na coluna esquerda, abaixo do refinamento
+       (correção D1, 2026-12-22): a coluna-mãe do cartão fixo passa a
+       abranger perguntas + refinamento + detalhes, então o sticky só
+       solta quando a comparação em largura total chega — antes ele
+       soltava no fim das perguntas e o preço saía da tela rolando.
+       No celular a ordem continua fluxo → resultado → refinamento →
+       comparação → detalhes (áreas da grade base, sem mudança). */
+    grid-template-areas:
+      "fluxo resultado"
+      "refinamento resultado"
+      "detalhes resultado"
+      "comparacao comparacao";
+    gap: 1.25rem;
+  }
+
+  .coluna-resultado { align-self: stretch; }
+
+  /* Recolhíveis empilhados na largura da coluna de perguntas, como o
+     refinamento logo acima — sem resumo apertado em meia coluna. */
+  .grade-detalhes { grid-template-columns: minmax(0, 1fr); }
+
+  /* Cartão acompanha a rolagem; se ficar mais alto que a tela, rola por
+     dentro mantendo preço e imposto no topo sempre visíveis. O teto de
+     780px (correção D1) amplia o alcance do sticky em telas altas sem
+     cortar preço nem imposto: os dois cabem sem rolagem interna, e
+     período/checklist/botões seguem acessíveis rolando o cartão, como
+     já era. */
+  .resultado-fixo {
+    position: sticky;
+    top: 1rem;
+    max-height: min(calc(100vh - 2rem), 780px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-right: 0.15rem;
+  }
+
+  .botao-calcular { width: auto; min-width: 260px; }
+  .grade-cenarios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grade-regimes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  #barra-mobile { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .botao, .barra-link, .cenario, .regime-card, summary,
+  .campo input, .campo select { transition: none; }
+  .cenario:hover { transform: none; }
+}
+
+/* PDF do resumo (spec §10): imprime resultado, comparação e detalhes
+   (recolhíveis são abertos antes de imprimir — ver fluxo.js), com
+   premissas, versão do pacote de regras e data. */
+@media print {
+  body { background: #fff; padding-bottom: 0; }
+  .topo, #fluxo, #refinamento, #compartilhar, .rodape, #barra-mobile,
+  .botao-nova-simulacao {
+    display: none !important;
+  }
+  .layout { display: block; }
+  .resultado-fixo { position: static; max-height: none; overflow: visible; }
+  .cartao-resultado, .bloco, .cenario, .regime-card {
+    border: 1px solid #999;
+    box-shadow: none;
+    break-inside: avoid;
+    margin-bottom: 0.75rem;
+  }
+  .imposto-destaque { border: 2px solid #000; background: #fff; }
+  .preco-total, .imposto-total strong, .cenario .preco-cenario { color: #000; }
+  .grade-cenarios, .grade-regimes, .grade-detalhes { display: block; }
+}
