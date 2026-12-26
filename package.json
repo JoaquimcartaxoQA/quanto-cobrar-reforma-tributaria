@@ -1,0 +1,1 @@
+{"description":"Calculadora gratuita para autônomos e profissionais liberais precificarem sem perder lucro na Reforma Tributária. Simulador educacional — não é calculadora oficial nem aconselhamento jurídico/contábil.","name":"quanto-cobrar-reforma-tributaria","private":true,"scripts":{"serve":"node servidor-local.mjs","test":"node --test"},"type":"module","version":"0.1.0"}

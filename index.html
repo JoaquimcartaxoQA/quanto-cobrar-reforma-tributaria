@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quanto Cobrar na Reforma Tributária</title>
+  <meta name="description" content="Calculadora gratuita para autônomos e profissionais liberais precificarem sem perder lucro na Reforma Tributária. Simulador educacional de precificação.">
+  <meta name="theme-color" content="#f7f5f1">
+  <link rel="icon" href="data:,">
+  <!-- Identidade visual do site de Joaquim (2026-12-22): Manrope carregada
+       da mesma forma que em site-engenheiro-ia (Google Fonts, pesos
+       300-700); sem rede, o CSS cai para a fonte do sistema. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Imagem de fundo do topo (opção 1 escolhida por Joaquim): decorativa,
+       aplicada via CSS; preload por estar acima da dobra. -->
+  <link rel="preload" as="image" href="img/fundo-reforma-tributaria.webp" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <!-- Nome e subtítulo aprovados (spec §1.2, Decisão 12). Nome prático,
+         sem virar produto/marca depois. -->
+    <div class="topo-texto">
+      <p class="eyebrow">Reforma tributária · precificação</p>
+      <h1>Quanto Cobrar na Reforma Tributária</h1>
+      <p class="subtitulo">Calculadora gratuita para autônomos e profissionais liberais precificarem sem perder lucro.</p>
+      <p class="promessa">
+        Descubra quanto cobrar, o que muda no seu regime e quais pontos confirmar
+        com seu contador antes de fechar preço.
+      </p>
+      <ul class="perfis-entrada" aria-label="Para quem é">
+        <li>Personal trainer</li>
+        <li>Nutricionista</li>
+        <li>Social media</li>
+        <li>Tecnologia (software, Q.A., IA e automação)</li>
+      </ul>
+      <p class="sem-login">Sem login e sem cadastro: você responde 5 perguntas e vê o resultado antes de qualquer pedido de contato.</p>
+    </div>
+    <!-- Posicionamento honesto (spec §1.4): simulador educacional, não
+         calculadora oficial, não aconselhamento jurídico nem contábil. -->
+    <p class="aviso-honesto" role="note">
+      <strong>Simulador educacional de precificação.</strong>
+      Não é calculadora oficial, não promete cálculo garantido pela Receita e
+      não é aconselhamento jurídico nem contábil. As premissas aparecem no
+      resultado — confirme o enquadramento com seu contador.
+    </p>
+  </header>
+
+  <!-- Layout aprovado em 2026-12-22: desktop em duas colunas (perguntas à
+       esquerda, cartão de resultado fixo à direita), comparação em largura
+       total abaixo; celular em coluna única com barra fixa no rodapé. -->
+  <main class="layout">
+    <!-- Fluxo curto de 5 perguntas (spec §8), montado por js/ui/fluxo.js -->
+    <section id="fluxo" aria-label="Perguntas da simulação"></section>
+
+    <!-- Coluna do resultado: cartão fixo (sticky) + ações logo abaixo,
+         renderizados por js/ui/resultado.js e js/ui/compartilhar.js -->
+    <aside class="coluna-resultado" aria-label="Resultado e ações">
+      <div class="resultado-fixo">
+        <!-- Zerar tudo e recomeçar sem recarregar: nenhum valor suposto
+             nem o cálculo anterior permanecem (decisão de Joaquim em
+             2026-12-22). O mesmo botão fica no topo do fluxo
+             (js/ui/fluxo.js) para acesso imediato no celular. -->
+        <button type="button" class="botao botao-nova-simulacao">Nova simulação</button>
+        <section id="resultado" aria-label="Resultado da simulação"></section>
+        <!-- Três ações após o resultado (spec §10) -->
+        <section id="compartilhar" aria-label="Guardar ou enviar o resultado"></section>
+      </div>
+    </aside>
+
+    <!-- Refinamento opcional recolhido (spec §8.3), abaixo das perguntas -->
+    <section id="refinamento" aria-label="Refinamento opcional"></section>
+
+    <!-- Comparação de cenários/regimes em cartões, largura total -->
+    <section id="comparacao" aria-label="Comparação de cenários e regimes"></section>
+
+    <!-- Enquadramento, cenário alternativo, alertas, premissas e memória
+         de cálculo: acessíveis sem alongar a página (recolhíveis).
+         No desktop a grade posiciona esta seção na coluna esquerda,
+         abaixo do refinamento (correção D1: alonga a coluna-mãe do
+         cartão fixo para o preço acompanhar a rolagem das perguntas);
+         no celular ela continua depois da comparação. -->
+    <section id="detalhes-resultado" aria-label="Detalhes do resultado"></section>
+  </main>
+
+  <footer class="rodape">
+    <p>
+      Simulador educacional de precificação na Reforma Tributária, com regras de
+      2027 em pacote versionado e premissas visíveis. Não é calculadora oficial
+      e não substitui a orientação do seu contador.
+    </p>
+  </footer>
+
+  <!-- Barra fixa do celular: preço + imposto sempre visíveis enquanto a
+       pessoa responde (preenchida por js/ui/resultado.js). O padding-bottom
+       do body no CSS garante que ela não esconde conteúdo. -->
+  <div id="barra-mobile" hidden>
+    <div class="barra-valores">
+      <span class="barra-rotulo">Preço sugerido</span>
+      <strong id="barra-preco">—</strong>
+      <span id="barra-imposto" class="barra-imposto"></span>
+    </div>
+    <a class="barra-link" href="#resultado">Ver resultado</a>
+  </div>
+
+  <script type="module" src="js/ui/fluxo.js"></script>
+</body>
+</html>
